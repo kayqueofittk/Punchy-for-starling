@@ -1,0 +1,41 @@
+name: build
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install rustup
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Install cargo-sunrise-mod from pinned SDK
+        run: |
+          curl -fsSL -o cargo-sunrise-mod.tar.xz \
+            https://github.com/sunrise-org/sunrise/releases/download/sdk-814d486a73389a36d02a4e5b1e04e43edd13a439/tool-x86_64-unknown-linux-gnu.tar.xz
+          tar -xJf cargo-sunrise-mod.tar.xz -C /tmp
+          sudo install -m755 /tmp/cargo-sunrise-mod /usr/local/bin/cargo-sunrise-mod
+          cargo-sunrise-mod --version
+
+      - name: Check mod
+        run: cargo sunrise-mod check
+
+      - name: Build mod package
+        run: cargo sunrise-mod build
+
+      - name: Upload .smod
+        uses: actions/upload-artifact@v4
+        with:
+          name: punchy-for-starling-smod
+          path: target/sunrise-mod/*.smod
+          if-no-files-found: error

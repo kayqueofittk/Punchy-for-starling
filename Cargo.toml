@@ -1,0 +1,9 @@
+[package]
+name = "punchy_for_starling"
+version = "0.1.0"
+edition = "2021"
+description = "Punchy-inspired first-person hand animations for Starling 0.9.3"
+license = "MIT"
+
+[dependencies]
+sunrise-mod-api = { path = ".sunrise/sdk/api/crates/sunrise-mod-api" }
