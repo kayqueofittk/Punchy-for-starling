@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -51,3 +51,19 @@ jobs:
           name: punchy-for-starling-smod
           path: target/sunrise-mod/*.smod
           if-no-files-found: error
+
+      - name: Commit built package
+        if: github.ref == 'refs/heads/arena/e418937c-punchy-for-starling'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          mkdir -p dist
+          cp target/sunrise-mod/*.smod dist/
+          git add dist/*.smod
+          if ! git diff --cached --quiet; then
+            git commit -m "Add built Punchy for Starling package [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
