@@ -1,0 +1,69 @@
+name: build
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install rustup
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Install cargo-sunrise-mod from pinned SDK
+        run: |
+          set -euxo pipefail
+          curl -fsSL -o /tmp/tool.tar.xz \
+            https://github.com/sunrise-org/sunrise/releases/download/sdk-814d486a73389a36d02a4e5b1e04e43edd13a439/tool-x86_64-unknown-linux-gnu.tar.xz
+          python3 - <<'PY'
+          import pathlib
+          import tarfile
+
+          with tarfile.open("/tmp/tool.tar.xz", "r:xz") as archive:
+              archive.extractall("/tmp/sunrise-tool")
+
+          for path in pathlib.Path("/tmp/sunrise-tool").rglob("cargo-sunrise-mod"):
+              print(path)
+          PY
+          BIN=$(find /tmp/sunrise-tool -type f -name cargo-sunrise-mod | head -1)
+          test -n "$BIN"
+          sudo install -m755 "$BIN" /usr/local/bin/cargo-sunrise-mod
+          cargo-sunrise-mod --version
+
+      - name: Check mod
+        run: cargo sunrise-mod check
+
+      - name: Build mod package
+        run: cargo sunrise-mod build
+
+      - name: Upload .smod
+        uses: actions/upload-artifact@v4
+        with:
+          name: punchy-for-starling-smod
+          path: target/sunrise-mod/*.smod
+          if-no-files-found: error
+
+      - name: Commit built package
+        if: github.ref == 'refs/heads/arena/e418937c-punchy-for-starling'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          mkdir -p dist
+          cp target/sunrise-mod/*.smod dist/
+          git add dist/*.smod
+          if ! git diff --cached --quiet; then
+            git commit -m "Add built Punchy for Starling package [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
