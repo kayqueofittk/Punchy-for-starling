@@ -21,10 +21,22 @@ jobs:
 
       - name: Install cargo-sunrise-mod from pinned SDK
         run: |
-          curl -fsSL -o cargo-sunrise-mod.tar.xz \
+          set -euxo pipefail
+          curl -fsSL -o /tmp/tool.tar.xz \
             https://github.com/sunrise-org/sunrise/releases/download/sdk-814d486a73389a36d02a4e5b1e04e43edd13a439/tool-x86_64-unknown-linux-gnu.tar.xz
-          tar -xJf cargo-sunrise-mod.tar.xz -C /tmp
-          sudo install -m755 /tmp/cargo-sunrise-mod /usr/local/bin/cargo-sunrise-mod
+          python3 - <<'PY'
+          import pathlib
+          import tarfile
+
+          with tarfile.open("/tmp/tool.tar.xz", "r:xz") as archive:
+              archive.extractall("/tmp/sunrise-tool")
+
+          for path in pathlib.Path("/tmp/sunrise-tool").rglob("cargo-sunrise-mod"):
+              print(path)
+          PY
+          BIN=$(find /tmp/sunrise-tool -type f -name cargo-sunrise-mod | head -1)
+          test -n "$BIN"
+          sudo install -m755 "$BIN" /usr/local/bin/cargo-sunrise-mod
           cargo-sunrise-mod --version
 
       - name: Check mod
