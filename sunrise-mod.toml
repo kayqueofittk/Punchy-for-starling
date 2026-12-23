@@ -1,7 +1,7 @@
 id = "punchy_for_starling"
 name = "Punchy for Starling"
 version = "0.1.0"
-description = "Animações em primeira pessoa inspiradas no Punchy: mãos visíveis, movimento fluido ao andar e correr, golpes com mais peso, mineração, comida e itens balançando."
+description = "Animações em primeira pessoa inspiradas no Punchy: mãos visíveis, movimento fluido ao andar e correr, e golpes com mais peso."
 authors = ["Arena.ai"]
 license = "MIT"
 side = "client"

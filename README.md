@@ -6,9 +6,9 @@ Nesta primeira entrega, o foco é apenas:
 
 - mãos visíveis em primeira pessoa;
 - movimento fluido ao andar e correr;
-- golpes com mais peso;
-- animações de minerar e comer;
-- itens balançando na mão.
+- golpes com mais peso.
+
+Mineração, comer e itens balançando ficam para as próximas iterações.
 
 ## Versões confirmadas
 
